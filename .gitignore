@@ -1,0 +1,9 @@
+/build/
+/dist/
+*.obj
+*.res
+*.lib
+*.exp
+*.pdb
+*.asi
+*.log
