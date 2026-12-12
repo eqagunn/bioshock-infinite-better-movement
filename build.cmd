@@ -1,24 +1,12 @@
 @echo off
 setlocal
-pushd "%~dp0" || exit /b 1
-set "NAME=BioShockInfiniteBetterMovement"
-rem Run from the x86 Native Tools Command Prompt for Visual Studio.
-where cl >nul 2>&1 || goto :tools
-where rc >nul 2>&1 || goto :tools
-where link >nul 2>&1 || goto :tools
-if not exist build mkdir build || goto :fail
-if not exist dist mkdir dist || goto :fail
-rc /nologo /fo "build\%NAME%.res" "%NAME%.rc" || goto :fail
-cl /nologo /c /O2 /GS- /GR- /Zl /Oi /std:c++17 /arch:SSE2 "%NAME%.cpp" /Fo:"build\%NAME%.obj" || goto :fail
-link /nologo /DLL /ENTRY:DllMain@12 /MACHINE:X86 /NODEFAULTLIB /SUBSYSTEM:WINDOWS /DYNAMICBASE /NXCOMPAT /OUT:"dist\%NAME%.asi" /IMPLIB:"build\%NAME%.lib" "build\%NAME%.obj" "build\%NAME%.res" kernel32.lib user32.lib || goto :fail
-copy /y "%NAME%.ini" "dist\%NAME%.ini" >nul || goto :fail
-copy /y "readme-release.htm" "dist\readme.htm" >nul || goto :fail
-copy /y "LICENSE" "dist\LICENSE" >nul || goto :fail
-echo Build complete: dist\%NAME%.asi, dist\%NAME%.ini, dist\readme.htm, dist\LICENSE
-popd
-exit /b 0
-:tools
-echo Run build.cmd from an x86 Native Tools Command Prompt with the Windows SDK installed.
-:fail
-popd
-exit /b 1
+cd /d "%~dp0"
+rem Run in an x86 Native Tools command prompt with clang-cl and Windows SDK installed.
+if not exist build mkdir build
+if not exist dist mkdir dist
+clang-cl --target=i686-pc-windows-msvc /c /O2 /GS- /GR- /EHs-c- /Zl /arch:SSE2 /Fobuild\mod.obj BioShockInfiniteBetterMovement.cpp || exit /b 1
+rc /nologo /fo build\mod.res BioShockInfiniteBetterMovement.rc || exit /b 1
+link /nologo /dll /machine:x86 /entry:DllMain@12 /nodefaultlib /dynamicbase /nxcompat /out:dist\BioShockInfiniteBetterMovement.asi /implib:build\mod.lib build\mod.obj build\mod.res kernel32.lib user32.lib || exit /b 1
+copy /y BioShockInfiniteBetterMovement.ini dist\ >nul || exit /b 1
+copy /y LICENSE dist\ >nul || exit /b 1
+copy /y readme-release.htm dist\readme.htm >nul || exit /b 1

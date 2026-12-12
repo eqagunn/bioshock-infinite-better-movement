@@ -5,43 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioShock Infinite - Better Movement</title>
 <style>
-body{font:16px/1.6 system-ui,Segoe UI,sans-serif;color:#24292f;background:#fff;max-width:820px;margin:40px auto;padding:0 22px}h1{font-size:2rem;line-height:1.2;margin-bottom:.3em}h2{font-size:1.35rem;border-bottom:1px solid #d8dee4;padding-bottom:.3em;margin-top:1.7em} .byline{color:#57606a;margin-top:0}code{font: .9em Consolas,monospace;background:#f3f4f6;padding:.15em .3em;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{border:1px solid #d8dee4;padding:9px;text-align:left;vertical-align:top}th{background:#f6f8fa}td:nth-child(2){white-space:nowrap}a{color:#0969da}@media(max-width:600px){body{margin:24px auto}table{font-size:.85rem}}
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.55; max-width: 54rem; margin: 2rem auto; padding: 0 1.25rem; }
+h1 { line-height: 1.15; margin-bottom: .35rem; } h2 { margin-top: 1.7rem; }
+.byline { margin-top: 0; color: GrayText; }
+code, pre { font-family: Consolas, monospace; } pre { border: 1px solid GrayText; border-radius: .35rem; padding: 1rem; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: .55rem .65rem; border-bottom: 1px solid GrayText; }
+th { font-weight: 600; } a { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
 <h1>BioShock Infinite - Better Movement</h1>
-<p class="byline">by eqagunn - v1.0.0 (2026-11-30)</p>
-<p>A configurable movement and camera mod for BioShock Infinite. Hold sprint, walk, crouch and zoom instead of toggling them, start diagonal sprints, and customize jump distance and sprint camera effects.</p>
+<p class="byline">by eqagunn - v1.0.1 (2026-12-11)</p>
+<p>A native 32-bit ASI plugin for BioShock Infinite that adds configurable hold controls, movement refinements and camera options without modifying the game executable on disk.</p>
 <h2>Installation</h2>
 <ol>
-<li>Install a compatible 32-bit ASI loader, if you do not already have one (for example, <a href="https://github.com/ThirteenAG/Ultimate-ASI-Loader">Ultimate ASI Loader</a>).</li>
+<li>If you already use an ASI loader for Better Startup or another mod, reuse it. Otherwise, download the <strong>32-bit (x86)</strong> version of <a href="https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/latest">Ultimate ASI Loader</a> and place <code>dinput8.dll</code> beside <code>BioShockInfinite.exe</code> in <code>Binaries\Win32</code>.</li>
 <li>Place <code>BioShockInfiniteBetterMovement.asi</code> in the loader's plugin directory, typically <code>Binaries\Win32\plugins</code> within the game folder.</li>
-<li>Optionally place the included INI beside the ASI. If it is missing, the ASI creates it when loaded.</li>
-<li>Start the game. Edit the INI to customize features, then restart the game to apply changes.</li>
+<li>Optionally place <code>BioShockInfiniteBetterMovement.ini</code> beside the ASI. If absent, it is created automatically when the plugin loads.</li>
+<li>Start the game. Restart the game after changing the INI.</li>
 </ol>
+<p><strong>Alternative DLL names.</strong> If another mod uses <code>dinput8.dll</code>, choose <code>winmm.dll</code>, <code>xinput1_3.dll</code> or <code>d3d9.dll</code> for Ultimate ASI Loader. The 2022 and 2026 executables import all four DLLs directly. Install only one copy of the loader and leave existing DLLs in place.</p>
 <h2>Configuration</h2>
-<p>Open <code>BioShockInfiniteBetterMovement.ini</code>. Each option accepts <code>true</code>/<code>false</code> or <code>1</code>/<code>0</code>. Missing or invalid settings use their defaults.</p>
+<p>Options in <code>[Patches]</code> accept <code>true</code>/<code>false</code> or <code>1</code>/<code>0</code>. Missing or invalid values use the defaults shown below.</p>
 <table>
 <thead><tr><th>Patch</th><th>Default</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>HoldToSprint</code></td><td>true</td><td>Hold Left Shift to sprint. Resumes on eligible forward movement after an interruption.</td></tr>
-<tr><td><code>HoldToWalk</code></td><td>true</td><td>Hold Left Alt to walk.</td></tr>
-<tr><td><code>HoldToCrouch</code></td><td>true</td><td>Hold Left Ctrl or C to crouch, including after landing; release to stand when there is room.</td></tr>
-<tr><td><code>HoldToZoom</code></td><td>true</td><td>Hold the zoom key to aim (Middle Mouse, Z, Mouse 4 or Right Mouse, depending on native binding).</td></tr>
-<tr><td><code>NoCustomSprintMouseSensitivity</code></td><td>true</td><td>Use normal mouse sensitivity while sprinting.</td></tr>
-<tr><td><code>ForwardDiagonalSprintAlwaysAllowed</code></td><td>true</td><td>Start sprinting with W+A or W+D as well as W, subject to native movement restrictions.</td></tr>
-<tr><td><code>LimitHorizontalJumpDistance</code></td><td>true</td><td>Limit horizontal airborne speed to takeoff speed during ordinary moving jumps. Near-stationary jumps and special movement modes are exempt.</td></tr>
-<tr><td><code>NoCameraBobbing</code></td><td>true</td><td>Suppress skeletal camera animation offsets during grounded movement.</td></tr>
-<tr><td><code>NoCustomSprintFOV</code></td><td>true</td><td>Preserve normal FOV during sprinting and the sprint-exit transition, while retaining aiming zoom.</td></tr>
-<tr><td><code>NoCustomSprintAnimations</code></td><td>false</td><td>Use normal locomotion animation state instead of sprint-specific animations. Other animations sharing the sprint parameter may also be affected.</td></tr>
+<tr><td><code>HoldToSprint</code></td><td><code>true</code></td><td>Hold Left Shift to sprint. Resume on eligible forward movement after interruptions.</td></tr>
+<tr><td><code>HoldToWalk</code></td><td><code>true</code></td><td>Hold Left Alt to walk.</td></tr>
+<tr><td><code>HoldToCrouch</code></td><td><code>true</code></td><td>Hold Left Ctrl or C to crouch, including after landing. Release to stand when there is room.</td></tr>
+<tr><td><code>HoldToZoom</code></td><td><code>true</code></td><td>Hold the zoom key to aim (Middle Mouse, Z, Mouse 4 or Right Mouse, depending on native binding).</td></tr>
+<tr><td><code>NoCustomSprintMouseSensitivity</code></td><td><code>true</code></td><td>Use normal mouse sensitivity during sprinting.</td></tr>
+<tr><td><code>ForwardDiagonalSprintAlwaysAllowed</code></td><td><code>true</code></td><td>Start sprinting with W+A or W+D, subject to native movement restrictions.</td></tr>
+<tr><td><code>LimitHorizontalJumpDistance</code></td><td><code>true</code></td><td>Cap horizontal airborne velocity to takeoff speed during ordinary moving jumps. Near-stationary jumps and special movement modes are exempt.</td></tr>
+<tr><td><code>NoCameraBobbing</code></td><td><code>true</code></td><td>Suppress skeletal camera animation offsets during grounded movement.</td></tr>
+<tr><td><code>NoCustomSprintFOV</code></td><td><code>true</code></td><td>Preserve normal FOV during sprint and sprint exit, while retaining aiming zoom.</td></tr>
+<tr><td><code>NoCustomSprintAnimations</code></td><td><code>false</code></td><td>Use normal locomotion animation state instead of sprint-specific animations. Other animations sharing the sprint parameter may also be affected.</td></tr>
 </tbody>
 </table>
-<p>Under <code>[Misc]</code>, set <code>LogFile=true</code> to generate <code>BioShockInfiniteBetterMovement.log</code> beside the ASI. It reports the configured patches and whether they were applied, together with signature results and warnings. Logging is off by default; disabling it leaves any existing log untouched.</p>
+<p>Under <code>[Misc]</code>, <code>LogFile=false</code> is the default. Set it to <code>true</code> to generate <code>BioShockInfiniteBetterMovement.log</code> beside the ASI with signature results, patch installation status, context changes and warnings. Disabling logging leaves any existing log untouched.</p>
 <h2>Compatibility</h2>
-<p>Designed for the Steam 2014 and 2022 x86 executables. Pattern signatures have been verified against both. Other builds may not be supported. Default keyboard and mouse bindings are assumed; custom bindings and controllers are not supported. The FOV option may also suppress other simultaneous FOV effects during sprinting.</p>
+<p>Better Movement v1.0.1 has been tested on 32-bit Steam build 219198 (2014), build 8720311 (2022) and build 26635214 (2026). Use the default keyboard and mouse bindings. Custom bindings and controllers are unsupported. The sprint FOV option may also suppress other field-of-view effects during a sprint.</p>
 <h2>Troubleshooting and removal</h2>
-<p>If a feature is not working, enable logging, restart the game and inspect the patch status. Check that the ASI loader is installed and that the plugin directory is writable if you expect an INI or log file to be generated. Avoid using other mods that patch the same native routines. To uninstall, close the game and remove the ASI and optionally its INI and log. No changes are made to the game executable on disk.</p>
+<p>If a feature does not work, enable logging, restart the game and inspect the patch status. Ensure the x86 ASI loader is installed and the plugin directory is writable. Avoid other mods that patch the same native routines. To uninstall, close the game and remove <code>BioShockInfiniteBetterMovement.asi</code>, and optionally its INI and log. The game executable is not modified on disk.</p>
+<h2>Changelog</h2>
+<h3>v1.0.1 (2026-12-11)</h3>
+<ul>
+<li>Added support for Steam Legacy Edition build 26635214 while retaining support for the 2014 and 2022 builds.</li>
+<li>Added a separate profile with updated signatures, hook lengths and field offsets for the new executable. Existing INI files and defaults remain unchanged.</li>
+</ul>
+<h3>v1.0.0 (2026-11-30)</h3>
+<ul>
+<li>Initial release with hold controls, forward-diagonal sprinting, jump distance limits, sprint sensitivity, camera and animation options.</li>
+</ul>
 <h2>License</h2>
-<p>Released under the MIT License. See the included <a href="LICENSE">LICENSE</a> file.</p>
+<p>Released under the <a href="LICENSE">MIT License</a>. No game executables or ASI loader binaries are included.</p>
 </body>
 </html>
