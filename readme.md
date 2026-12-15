@@ -1,13 +1,13 @@
 # BioShock Infinite - Better Movement
 
-by eqagunn - v1.0.1 (2026-12-11)
+by eqagunn - v1.0.2 (2026-12-15)
 
 A native 32-bit ASI plugin for BioShock Infinite that adds configurable hold controls, movement refinements and camera options without modifying the game executable on disk.
 
 ## Installation
 
 1. Download the compiled archive from the [Releases page](https://github.com/eqagunn/bioshock-infinite-better-movement/releases).
-2. If you already use an ASI loader for Better Startup or another mod, reuse it. Otherwise, download the **32-bit (x86)** version of [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/latest) and place `dinput8.dll` beside `BioShockInfinite.exe` in `Binaries\Win32`.
+2. If you already use an ASI loader for Better Startup or another mod, reuse it. Otherwise, download the **32-bit (x86)** version of [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/latest) and place `dinput8.dll` beside `ShippingPC-XGame.exe` (Epic) or `BioShockInfinite.exe` (Steam) in `Binaries\Win32`.
 3. Place `BioShockInfiniteBetterMovement.asi` in the loader's plugin directory, typically `Binaries\Win32\plugins` within the game folder.
 4. Optionally place `BioShockInfiniteBetterMovement.ini` beside the ASI. If absent, it is created automatically when the plugin loads.
 5. Start the game. Restart the game after changing the INI.
@@ -35,7 +35,7 @@ Under `[Misc]`, `LogFile=false` is the default. Set it to `true` to generate `Bi
 
 ## Compatibility
 
-Better Movement v1.0.1 has been tested on 32-bit Steam build 219198 (2014), build 8720311 (2022) and build 26635214 (2026). Use the default keyboard and mouse bindings. Custom bindings and controllers are unsupported. The sprint FOV option may also suppress other field-of-view effects during a sprint.
+Tested on the 32-bit Steam builds 219198 (2014), 8720311 (2022) and 26635214 (Legacy Edition, 2026), and on the Epic Games Store Legacy Edition (2026). Use the default keyboard and mouse bindings. Custom bindings and controllers are unsupported. The sprint FOV option may also suppress other field-of-view effects during a sprint.
 
 ## Troubleshooting and removal
 
@@ -76,6 +76,11 @@ Hold controls track the player controller, pawn and physical key state. Sprint r
 The ASI creates an absent INI beside itself from resource 101 without replacing existing files. When logging is enabled, it records executable profile selection, signature results, individual patch status and gameplay context changes.
 
 ## Changelog
+
+### v1.0.2 (2026-12-15)
+
+- Added support for the Epic Games Store version of BioShock Infinite Legacy Edition.
+- Steam and Epic now share one Legacy Edition signature profile. Existing INI files and defaults remain unchanged.
 
 ### v1.0.1 (2026-12-11)
 

@@ -16,11 +16,11 @@ th { font-weight: 600; } a { overflow-wrap: anywhere; }
 </head>
 <body>
 <h1>BioShock Infinite - Better Movement</h1>
-<p class="byline">by eqagunn - v1.0.1 (2026-12-11)</p>
+<p class="byline">by eqagunn - v1.0.2 (2026-12-15)</p>
 <p>A native 32-bit ASI plugin for BioShock Infinite that adds configurable hold controls, movement refinements and camera options without modifying the game executable on disk.</p>
 <h2>Installation</h2>
 <ol>
-<li>If you already use an ASI loader for Better Startup or another mod, reuse it. Otherwise, download the <strong>32-bit (x86)</strong> version of <a href="https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/latest">Ultimate ASI Loader</a> and place <code>dinput8.dll</code> beside <code>BioShockInfinite.exe</code> in <code>Binaries\Win32</code>.</li>
+<li>If you already use an ASI loader for Better Startup or another mod, reuse it. Otherwise, download the <strong>32-bit (x86)</strong> version of <a href="https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/latest">Ultimate ASI Loader</a> and place <code>dinput8.dll</code> beside <code>ShippingPC-XGame.exe</code> (Epic) or <code>BioShockInfinite.exe</code> (Steam) in <code>Binaries\Win32</code>.</li>
 <li>Place <code>BioShockInfiniteBetterMovement.asi</code> in the loader's plugin directory, typically <code>Binaries\Win32\plugins</code> within the game folder.</li>
 <li>Optionally place <code>BioShockInfiniteBetterMovement.ini</code> beside the ASI. If absent, it is created automatically when the plugin loads.</li>
 <li>Start the game. Restart the game after changing the INI.</li>
@@ -45,10 +45,15 @@ th { font-weight: 600; } a { overflow-wrap: anywhere; }
 </table>
 <p>Under <code>[Misc]</code>, <code>LogFile=false</code> is the default. Set it to <code>true</code> to generate <code>BioShockInfiniteBetterMovement.log</code> beside the ASI with signature results, patch installation status, context changes and warnings. Disabling logging leaves any existing log untouched.</p>
 <h2>Compatibility</h2>
-<p>Better Movement v1.0.1 has been tested on 32-bit Steam build 219198 (2014), build 8720311 (2022) and build 26635214 (2026). Use the default keyboard and mouse bindings. Custom bindings and controllers are unsupported. The sprint FOV option may also suppress other field-of-view effects during a sprint.</p>
+<p>Tested on the 32-bit Steam builds 219198 (2014), 8720311 (2022) and 26635214 (Legacy Edition, 2026), and on the Epic Games Store Legacy Edition (2026). Use the default keyboard and mouse bindings. Custom bindings and controllers are unsupported. The sprint FOV option may also suppress other field-of-view effects during a sprint.</p>
 <h2>Troubleshooting and removal</h2>
 <p>If a feature does not work, enable logging, restart the game and inspect the patch status. Ensure the x86 ASI loader is installed and the plugin directory is writable. Avoid other mods that patch the same native routines. To uninstall, close the game and remove <code>BioShockInfiniteBetterMovement.asi</code>, and optionally its INI and log. The game executable is not modified on disk.</p>
 <h2>Changelog</h2>
+<h3>v1.0.2 (2026-12-15)</h3>
+<ul>
+<li>Added support for the Epic Games Store version of BioShock Infinite Legacy Edition.</li>
+<li>Steam and Epic now share one Legacy Edition signature profile. Existing INI files and defaults remain unchanged.</li>
+</ul>
 <h3>v1.0.1 (2026-12-11)</h3>
 <ul>
 <li>Added support for Steam Legacy Edition build 26635214 while retaining support for the 2014 and 2022 builds.</li>

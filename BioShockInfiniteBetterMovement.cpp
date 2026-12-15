@@ -1,5 +1,5 @@
 // BioShock Infinite Better Movement
-// by eqagunn - v1.0.1 (2026-12-11)
+// by eqagunn - v1.0.2 (2026-12-15)
 // Windows x86 ASI; no CRT dependency. MIT License.
 #define WIN __stdcall
 #define FAST __fastcall
@@ -155,14 +155,14 @@ static Sig originalSigs[]={
 };
 static Sig legacySigs[]={
 {"StartSprint","56 8B F1 8B 86 9C 06 00 00 83 E0 FB C7 86 54 07 00 00 00 00 80 BF 83 C8 10 89 86 9C 06 00 00",0,0},
-{"StopSprint","83 A1 9C 06 00 00 FB 81 A1 A0 06 00 00 FF FF FB FF C7 81 50 07 00 00 00 00 80 BF C7 81 4C 07 00 00 00 00 80 BF A1 ?? ?? ?? ?? 8B 40 58 89 81 58 07 00 00 E9 C8 A9 F6 FF",0,0},
+{"StopSprint","83 A1 9C 06 00 00 FB 81 A1 A0 06 00 00 FF FF FB FF C7 81 50 07 00 00 00 00 80 BF C7 81 4C 07 00 00 00 00 80 BF A1 ?? ?? ?? ?? 8B 40 58 89 81 58 07 00 00 E9 ?? ?? ?? ??",0,0},
 {"MovementUpdate","51 56 8B F1 57 8B BE FC 01 00 00 85 FF 0F 84 52 01 00 00 A1 ?? ?? ?? ?? F3 0F 10 48 58 8B 87 24 08 00 00",0,0},
 {"StartWalk","56 8B F1 83 A6 9C 06 00 00 EF A1 ?? ?? ?? ?? 8B 40 58 83 A6 9C 06 00 00 FB 81 A6 A0 06 00 00 FF FF FB FF",0,0},
-{"StopWalk","83 89 9C 06 00 00 10 C7 81 54 07 00 00 00 00 80 BF E9 5A A7 F6 FF CC",0,0},
-{"CrouchStand","56 8B F1 80 BE 6F 02 00 00 00 74 09 FF 74 24 08 E8 2B 88 F6 FF 8B 8E FC 01 00 00 5E 85 C9 74 10 8B 01",0,0},
-{"ToggleZoom","51 56 8B F1 8B 0D ?? ?? ?? ?? E8 B1 C5 CB FF 85 C0 0F 85 A5 00 00 00 8B 8E FC 01 00 00 85 C9 0F 84 97 00 00 00",0,0},
-{"StartZoom","56 8B F1 80 BE 86 00 00 00 03 73 05 E8 4F 00 F6 FF 81 8E A0 06 00 00 00 00 02 00 8B 8E FC 01 00 00 5E 85 C9 74 07 6A 00 E8 C3 2C FB FF B8 01 00 00 00",0,0},
-{"StopZoom","56 8B F1 80 BE 86 00 00 00 03 73 05 E8 EF 00 F6 FF 81 A6 A0 06 00 00 FF FF F8 FF B8 01 00 00 00 5E C3",0,0},
+{"StopWalk","83 89 9C 06 00 00 10 C7 81 54 07 00 00 00 00 80 BF E9 ?? ?? ?? ?? CC",0,0},
+{"CrouchStand","56 8B F1 80 BE 6F 02 00 00 00 74 09 FF 74 24 08 E8 ?? ?? ?? ?? 8B 8E FC 01 00 00 5E 85 C9 74 10 8B 01",0,0},
+{"ToggleZoom","51 56 8B F1 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 85 C0 0F 85 A5 00 00 00 8B 8E FC 01 00 00 85 C9 0F 84 97 00 00 00",0,0},
+{"StartZoom","56 8B F1 80 BE 86 00 00 00 03 73 05 E8 ?? ?? ?? ?? 81 8E A0 06 00 00 00 00 02 00 8B 8E FC 01 00 00 5E 85 C9 74 07 6A 00 E8 ?? ?? ?? ?? B8 01 00 00 00",0,0},
+{"StopZoom","56 8B F1 80 BE 86 00 00 00 03 73 05 E8 ?? ?? ?? ?? 81 A6 A0 06 00 00 FF FF F8 FF B8 01 00 00 00 5E C3",0,0},
 {"ShouldCrouch","80 B9 86 00 00 00 01 76 16 8B 44 24 04 C1 E0 02 33 81 2C 02 00 00 83 E0 04 31 81 2C 02 00 00 C2 04 00",0,0},
 {"DoJump","83 EC 0C 53 8B D9 56 57 8B 8B 18 02 00 00 85 C9 74 3B 8B 41 20 0F B7 B8 C0 00 00 00 A1 ?? ?? ?? ?? 0F B7",0,0},
 {"MouseAxes","F3 0F 10 87 98 02 00 00 F3 0F 59 06 F3 0F 11 06 F3 0F 10 87 9C 02 00 00 F3 0F 59 46 04 F3 0F 11 46 04 F6 87 C4 00 00 00 02",0,0},
@@ -170,7 +170,7 @@ static Sig legacySigs[]={
 {"DoJump2014",0,0,0},
 {"CameraAnimOffset","53 8B DC 83 EC 08 83 E4 F0 83 C4 04 55 8B 6B 04 89 6C 24 04 8B EC 6A FF 68 ?? ?? ?? ?? 64 A1 00 00 00 00 50 53 81 EC E8 00 00 00 A1 ?? ?? ?? ?? 33 C5 89 45 EC 56 57 50 8D 45 F4 64 A3 00 00 00 00 8B F9 F6 87 1C 05 00 00 01 8B 73 08 89 75 B8 0F 85 3F 02 00",0,0},
 {"SprintStartAngle","F3 0F 10 80 90 30 00 00 EB 23 8B 47 14 8B 80 FC 01 00 00 F3 0F 10 80 94 30 00 00 F3 0F 59 C0 F3 0F 11 44 24 08 F3 0F 10 80 98 30 00 00",0,0},
-{"SprintAnimationFilter","8B 81 24 08 00 00 25 00 00 02 00 83 C8 00 74 29 80 B9 84 00 00 00 01 75 20 FF B1 18 02 00 00 E8 A9 7E AB FF 83 C4 04 85 C0 74 0E F6 80 9C 06 00 00 20 75 05 D9 E8 C2 08 00 D9 EE C2 08 00",0,0},
+{"SprintAnimationFilter","8B 81 24 08 00 00 25 00 00 02 00 83 C8 00 74 29 80 B9 84 00 00 00 01 75 20 FF B1 18 02 00 00 E8 ?? ?? ?? ?? 83 C4 04 85 C0 74 0E F6 80 9C 06 00 00 20 75 05 D9 E8 C2 08 00 D9 EE C2 08 00",0,0},
 };
 static Sig* sigs=originalSigs;
 static unsigned digit(char c){return c<='9'?c-'0':c-'A'+10;}
@@ -183,9 +183,9 @@ static void discard(){for(auto& h:hooks){if(h.writable){U32 old;VirtualProtect(h
 static bool installEntry(Sig& sig,void* target,unsigned len,void** original){if(sig.count!=1)return false;Hook h={};if(!prepare(h,sig.address,target,len)){if(h.trampoline)VirtualFree(h.trampoline,0,0x8000);return false;}U32 old;if(!VirtualProtect(h.site,h.len,0x40,&old)){VirtualFree(h.trampoline,0,0x8000);return false;}*original=h.trampoline;jump(h.site,h.target);for(unsigned i=5;i<h.len;i++)h.site[i]=0x90;if(!FlushInstructionCache(GetCurrentProcess(),h.site,h.len))log("WARNING: instruction cache flush failed");U32 ignored;if(!VirtualProtect(h.site,h.len,old,&ignored))log("WARNING: could not restore code protection");return true;}
 static bool installStub(Sig& sig,void* target,unsigned len,U8*& continuation){if(sig.count!=1)return false;U8* site=sig.address;U32 old;if(!VirtualProtect(site,len,0x40,&old))return false;continuation=site+len;jump(site,target);for(unsigned i=5;i<len;i++)site[i]=0x90;if(!FlushInstructionCache(GetCurrentProcess(),site,len))log("WARNING: instruction cache flush failed");U32 ignored;if(!VirtualProtect(site,len,old,&ignored))log("WARNING: could not restore code protection");return true;}
 static void installViewPatches(){if(disableCameraBobbing)patches[7].applied=installEntry(sigs[14],(void*)cameraOffsetHook,6,(void**)&originalCameraOffset);if(diagonalSprint)patches[5].applied=installStub(sigs[15],(void*)diagonalAngleStub,8,diagonalContinue);if(disableWeaponSway)patches[9].applied=installStub(sigs[16],(void*)sprintAnimStub,6,sprintAnimContinue);if(noCustomSprintFOV)patches[8].applied=installEntry(sigs[12],(void*)fovHook,7,(void**)&originalFOV);}
-static void install(Handle module){loadConfiguration(module);log("BioShock Infinite Better Movement - by eqagunn - v1.0.1 (2026-12-11)");processId=GetCurrentProcessId();processHandle=GetCurrentProcess();logAddr("ASI load base",(U32)module,1);U8* base=(U8*)GetModuleHandleA(0);
+static void install(Handle module){loadConfiguration(module);log("BioShock Infinite Better Movement - by eqagunn - v1.0.2 (2026-12-15)");processId=GetCurrentProcessId();processHandle=GetCurrentProcess();logAddr("ASI load base",(U32)module,1);U8* base=(U8*)GetModuleHandleA(0);
 // Prefer original profile, then independently verify the new Legacy Edition profile.
-log("Checking 2014/2022 profile");bool valid=scanProfile(base,originalSigs);if(!valid){log("Checking Legacy Edition build 26635214 profile");valid=scanProfile(base,legacySigs);if(valid){sigs=legacySigs;legacy2026=true;movementFlagsOffset=0x69c;zoomFlagsOffset=0x6a0;mouseXOffset=0x298;mouseYOffset=0x29c;}}if(!valid){log("ABORT: missing or ambiguous signature; no patches");reportPatches();return;}log(legacy2026?"Selected Legacy Edition build 26635214 profile":"Selected 2014/2022 profile");
+log("Checking 2014/2022 profile");bool valid=scanProfile(base,originalSigs);if(!valid){log("Checking Legacy Edition Steam and Epic profile");valid=scanProfile(base,legacySigs);if(valid){sigs=legacySigs;legacy2026=true;movementFlagsOffset=0x69c;zoomFlagsOffset=0x6a0;mouseXOffset=0x298;mouseYOffset=0x29c;}}if(!valid){log("ABORT: missing or ambiguous signature; no patches");reportPatches();return;}log(legacy2026?"Selected Legacy Edition Steam and Epic profile":"Selected 2014/2022 profile");
 U8* jumpSite=sigs[10].count==1?sigs[10].address:sigs[13].address;unsigned jumpLen=legacy2026?6:(sigs[10].count==1?7:5);
 if(!prepare(hooks[0],sigs[0].address,(void*)startHook,legacy2026?9:8)||!prepare(hooks[1],sigs[1].address,(void*)stopHook,7)||!prepare(hooks[2],sigs[2].address,(void*)updateHook,5)||!prepare(hooks[3],sigs[3].address,(void*)walkHook,legacy2026?10:8)||!prepare(hooks[4],sigs[6].address,(void*)zoomHook,legacy2026?10:9)||!prepare(hooks[5],jumpSite,(void*)jumpHook,jumpLen)||!prepare(hooks[6],sigs[11].address,(void*)mouseScaleStub,34)){discard();log("ABORT: trampoline allocation/protection failure; no patches");reportPatches();return;}
 originalStart=(SprintFn)hooks[0].trampoline;originalStop=(SprintFn)hooks[1].trampoline;originalUpdate=(UpdateFn)hooks[2].trampoline;originalStartWalk=(SprintFn)hooks[3].trampoline;nativeStopWalk=(SprintFn)sigs[4].address;nativeCrouchStand=(CrouchFn)sigs[5].address;originalToggleZoom=(SprintFn)hooks[4].trampoline;nativeStartZoom=(SprintFn)sigs[7].address;nativeStopZoom=(SprintFn)sigs[8].address;nativeShouldCrouch=(CrouchFn)sigs[9].address;originalJump=(JumpFn)hooks[5].trampoline;mouseContinue=sigs[11].address+34;
