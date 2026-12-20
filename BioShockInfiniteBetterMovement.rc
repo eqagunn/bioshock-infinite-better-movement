@@ -1,7 +1,7 @@
 101 RCDATA "BioShockInfiniteBetterMovement.ini"
 1 VERSIONINFO
-FILEVERSION 1,0,2,0
-PRODUCTVERSION 1,0,2,0
+FILEVERSION 1,0,3,0
+PRODUCTVERSION 1,0,3,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0
 FILEOS 0x40004L
@@ -14,12 +14,12 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "eqagunn\0"
    VALUE "FileDescription", "BioShock Infinite - Better Movement\0"
-   VALUE "FileVersion", "1.0.2\0"
+   VALUE "FileVersion", "1.0.3\0"
    VALUE "InternalName", "BioShockInfiniteBetterMovement\0"
    VALUE "LegalCopyright", "Copyright (c) 2026 eqagunn\0"
    VALUE "OriginalFilename", "BioShockInfiniteBetterMovement.asi\0"
    VALUE "ProductName", "BioShock Infinite - Better Movement\0"
-   VALUE "ProductVersion", "1.0.2\0"
+   VALUE "ProductVersion", "1.0.3\0"
   END
  END
  BLOCK "VarFileInfo"

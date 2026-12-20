@@ -16,7 +16,7 @@ th { font-weight: 600; } a { overflow-wrap: anywhere; }
 </head>
 <body>
 <h1>BioShock Infinite - Better Movement</h1>
-<p class="byline">by eqagunn - v1.0.2 (2026-12-15)</p>
+<p class="byline">by eqagunn - v1.0.3 (2026-12-20)</p>
 <p>A native 32-bit ASI plugin for BioShock Infinite that adds configurable hold controls, movement refinements and camera options without modifying the game executable on disk.</p>
 <h2>Installation</h2>
 <ol>
@@ -41,6 +41,7 @@ th { font-weight: 600; } a { overflow-wrap: anywhere; }
 <tr><td><code>NoCameraBobbing</code></td><td><code>true</code></td><td>Suppress skeletal camera animation offsets during grounded movement.</td></tr>
 <tr><td><code>NoCustomSprintFOV</code></td><td><code>true</code></td><td>Preserve normal FOV during sprint and sprint exit, while retaining aiming zoom.</td></tr>
 <tr><td><code>NoCustomSprintAnimations</code></td><td><code>false</code></td><td>Use normal locomotion animation state instead of sprint-specific animations. Other animations sharing the sprint parameter may also be affected.</td></tr>
+<tr><td><code>UseKeyRebindFix</code></td><td><code>true</code></td><td>Make Take All and Take Gear follow the Use key binding in Burial at Sea. Episode Two uses its own key bindings.</td></tr>
 </tbody>
 </table>
 <p>Under <code>[Misc]</code>, <code>LogFile=false</code> is the default. Set it to <code>true</code> to generate <code>BioShockInfiniteBetterMovement.log</code> beside the ASI with signature results, patch installation status, context changes and warnings. Disabling logging leaves any existing log untouched.</p>
@@ -49,6 +50,10 @@ th { font-weight: 600; } a { overflow-wrap: anywhere; }
 <h2>Troubleshooting and removal</h2>
 <p>If a feature does not work, enable logging, restart the game and inspect the patch status. Ensure the x86 ASI loader is installed and the plugin directory is writable. Avoid other mods that patch the same native routines. To uninstall, close the game and remove <code>BioShockInfiniteBetterMovement.asi</code>, and optionally its INI and log. The game executable is not modified on disk.</p>
 <h2>Changelog</h2>
+<h3>v1.0.3 (2026-12-20)</h3>
+<ul>
+<li>Added <code>UseKeyRebindFix</code> to make Take All and Take Gear respect the rebound Use key in Burial at Sea.</li>
+</ul>
 <h3>v1.0.2 (2026-12-15)</h3>
 <ul>
 <li>Added support for the Epic Games Store version of BioShock Infinite Legacy Edition.</li>

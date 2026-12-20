@@ -1,6 +1,6 @@
 # BioShock Infinite - Better Movement
 
-by eqagunn - v1.0.2 (2026-12-15)
+by eqagunn - v1.0.3 (2026-12-20)
 
 A native 32-bit ASI plugin for BioShock Infinite that adds configurable hold controls, movement refinements and camera options without modifying the game executable on disk.
 
@@ -30,6 +30,7 @@ Options in `[Patches]` accept `true`/`false` or `1`/`0`. Missing or invalid valu
 | `NoCameraBobbing` | `true` | Suppress skeletal camera animation offsets during grounded movement. |
 | `NoCustomSprintFOV` | `true` | Preserve normal FOV during sprint and sprint exit, while retaining aiming zoom. |
 | `NoCustomSprintAnimations` | `false` | Use normal locomotion animation state instead of sprint-specific animations. Other animations sharing the sprint parameter may also be affected. |
+| `UseKeyRebindFix` | `true` | Make Take All and Take Gear follow the Use key binding in Burial at Sea. Episode Two uses its own key bindings. |
 
 Under `[Misc]`, `LogFile=false` is the default. Set it to `true` to generate `BioShockInfiniteBetterMovement.log` beside the ASI with signature results, patch installation status, context changes and warnings. Disabling logging leaves any existing log untouched.
 
@@ -76,6 +77,10 @@ Hold controls track the player controller, pawn and physical key state. Sprint r
 The ASI creates an absent INI beside itself from resource 101 without replacing existing files. When logging is enabled, it records executable profile selection, signature results, individual patch status and gameplay context changes.
 
 ## Changelog
+
+### v1.0.3 (2026-12-20)
+
+- Added `UseKeyRebindFix` to make Take All and Take Gear respect the rebound Use key in Burial at Sea.
 
 ### v1.0.2 (2026-12-15)
 

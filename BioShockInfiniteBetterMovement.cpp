@@ -1,5 +1,5 @@
 // BioShock Infinite Better Movement
-// by eqagunn - v1.0.2 (2026-12-15)
+// by eqagunn - v1.0.3 (2026-12-20)
 // Windows x86 ASI; no CRT dependency. MIT License.
 #define WIN __stdcall
 #define FAST __fastcall
@@ -68,9 +68,11 @@ static bool equalsIgnoreCase(const char* a,const char* b){while(*a&&*b){char x=*
 static bool readBool(const char* path,const char* section,const char* name,bool fallback){char value[32];GetPrivateProfileStringA(section,name,"",value,sizeof(value),path);char* begin=value;while(*begin==' '||*begin=='\t')++begin;char* end=begin;while(*end)++end;while(end>begin&&(end[-1]==' '||end[-1]=='\t'))--end;*end=0;if(equalsIgnoreCase(begin,"true")||equalsIgnoreCase(begin,"1"))return true;if(equalsIgnoreCase(begin,"false")||equalsIgnoreCase(begin,"0"))return false;return fallback;}
 static void createDefaultIni(Handle module,const char* path){Handle resource=FindResourceA(module,(const char*)101,(const char*)10);if(!resource)return;U32 size=SizeofResource(module,resource);Handle loaded=LoadResource(module,resource);const void* data=loaded?LockResource(loaded):0;if(!data||!size)return;Handle file=CreateFileA(path,0x40000000,0,0,1,0x80,0);if(file==(Handle)-1)return;U32 written=0;bool ok=WriteFile(file,data,size,&written,0)&&written==size;CloseHandle(file);if(!ok)DeleteFileA(path);}
 struct PatchOption{const char* name;bool* enabled;bool fallback;bool applied;};
+static bool useKeyRebindFix=true;
 static PatchOption patches[]={
 {"HoldToSprint",&enableSprint,true,false},{"HoldToWalk",&enableWalk,true,false},{"HoldToCrouch",&enableCrouch,true,false},{"HoldToZoom",&enableZoom,true,false},
-{"NoCustomSprintMouseSensitivity",&enableSensitivity,true,false},{"ForwardDiagonalSprintAlwaysAllowed",&diagonalSprint,true,false},{"LimitHorizontalJumpDistance",&enableAirSpeed,true,false},{"NoCameraBobbing",&disableCameraBobbing,true,false},{"NoCustomSprintFOV",&noCustomSprintFOV,true,false},{"NoCustomSprintAnimations",&disableWeaponSway,false,false}};
+{"NoCustomSprintMouseSensitivity",&enableSensitivity,true,false},{"ForwardDiagonalSprintAlwaysAllowed",&diagonalSprint,true,false},{"LimitHorizontalJumpDistance",&enableAirSpeed,true,false},{"NoCameraBobbing",&disableCameraBobbing,true,false},{"NoCustomSprintFOV",&noCustomSprintFOV,true,false},{"NoCustomSprintAnimations",&disableWeaponSway,false,false},
+{"UseKeyRebindFix",&useKeyRebindFix,true,false}};
 static void reportPatches(){for(const auto& p:patches){char b[256];char* e=append(b,p.name);e=append(e,*p.enabled?"=true: ":"=false: ");e=append(e,p.applied?"applied":(*p.enabled?"not applied":"disabled"));writeLine(b,e);}}
 static void loadConfiguration(Handle module){char path[1024];U32 n=GetModuleFileNameA(module,path,1024);if(!n||n>=1000)return;while(n&&path[n-1]!='\\'&&path[n-1]!='/')--n;*append(path+n,"BioShockInfiniteBetterMovement.ini")=0;createDefaultIni(module,path);for(auto& p:patches)*p.enabled=readBool(path,"Patches",p.name,p.fallback);if(!readBool(path,"Misc","LogFile",false))return;*append(path+n,"BioShockInfiniteBetterMovement.log")=0;logFile=CreateFileA(path,0x40000000,3,0,2,0x80,0);}
 static bool focused(){U32 pid=0;Handle w=GetForegroundWindow();return w&&GetWindowThreadProcessId(w,&pid)&&pid==processId;}
@@ -183,13 +185,106 @@ static void discard(){for(auto& h:hooks){if(h.writable){U32 old;VirtualProtect(h
 static bool installEntry(Sig& sig,void* target,unsigned len,void** original){if(sig.count!=1)return false;Hook h={};if(!prepare(h,sig.address,target,len)){if(h.trampoline)VirtualFree(h.trampoline,0,0x8000);return false;}U32 old;if(!VirtualProtect(h.site,h.len,0x40,&old)){VirtualFree(h.trampoline,0,0x8000);return false;}*original=h.trampoline;jump(h.site,h.target);for(unsigned i=5;i<h.len;i++)h.site[i]=0x90;if(!FlushInstructionCache(GetCurrentProcess(),h.site,h.len))log("WARNING: instruction cache flush failed");U32 ignored;if(!VirtualProtect(h.site,h.len,old,&ignored))log("WARNING: could not restore code protection");return true;}
 static bool installStub(Sig& sig,void* target,unsigned len,U8*& continuation){if(sig.count!=1)return false;U8* site=sig.address;U32 old;if(!VirtualProtect(site,len,0x40,&old))return false;continuation=site+len;jump(site,target);for(unsigned i=5;i<len;i++)site[i]=0x90;if(!FlushInstructionCache(GetCurrentProcess(),site,len))log("WARNING: instruction cache flush failed");U32 ignored;if(!VirtualProtect(site,len,old,&ignored))log("WARNING: could not restore code protection");return true;}
 static void installViewPatches(){if(disableCameraBobbing)patches[7].applied=installEntry(sigs[14],(void*)cameraOffsetHook,6,(void**)&originalCameraOffset);if(diagonalSprint)patches[5].applied=installStub(sigs[15],(void*)diagonalAngleStub,8,diagonalContinue);if(disableWeaponSway)patches[9].applied=installStub(sigs[16],(void*)sprintAnimStub,6,sprintAnimContinue);if(noCustomSprintFOV)patches[8].applied=installEntry(sigs[12],(void*)fovHook,7,(void**)&originalFOV);}
-static void install(Handle module){loadConfiguration(module);log("BioShock Infinite Better Movement - by eqagunn - v1.0.2 (2026-12-15)");processId=GetCurrentProcessId();processHandle=GetCurrentProcess();logAddr("ASI load base",(U32)module,1);U8* base=(U8*)GetModuleHandleA(0);
+// Burial at Sea reuses loot contexts whose parent is the campaign walking context.
+// Supply the episode's walking mapping only when the engine finds no parent.
+namespace Loot {
+struct Name { U32 index, number; };
+using Parent = void* (THIS *)(U8*,U8*);
+using FindName = Name* (THIS *)(Name*,const char*,int,int);
+static Parent original;
+static FindName findName;
+static const char* const labels[]={
+    "ContainerSearchScreenInputContext","GearPickupScreenInputContext",
+    "GearPickupSwapGearInputContext","DLCB_PlayerWalkingInputContext",
+    "DLCC_PlayerWalkingInputContext"
+};
+static U32 ids[5];
+static void* FAST inherit(U8* set,void*,U8* ctx){
+    void* normal=original(set,ctx);
+    if(normal || !set || !ctx)return normal;
+    U32 screen=field(ctx,0x18);
+    if(!screen)return 0;
+    for(unsigned i=0;i<5;i++)if(!ids[i]){
+        Name name={};
+        findName(&name,labels[i],0,0); // Find only. DLC names can load later.
+        ids[i]=name.index;
+    }
+    if(screen!=ids[0] && screen!=ids[1] && screen!=ids[2])return 0;
+    U8** items=(U8**)field(set,0x34);
+    U32 count=field(set,0x38);
+    if(!items || count>64)return 0;
+    U8* match=0;
+    for(U32 i=0;i<count;i++){
+        U8* mapping=items[i];
+        if(!mapping)continue;
+        U8* context=(U8*)field(mapping,0x44);
+        if(!context)continue;
+        U32 id=field(context,0x18);
+        if(!id || (id!=ids[3] && id!=ids[4]))continue;
+        if(match && match!=mapping)return 0;
+        match=mapping;
+    }
+    return match;
+}
+static bool matches(const U8* p,const char* s){
+    for(;;++p,s+=3){
+        if(*s!='?' && *p!=digit(*s)*16+digit(s[1]))return false;
+        if(!s[2])return true;
+    }
+}
+static U8* target(U8* call){return (U8*)((U32)call+5+read32(call+1));}
+static bool install(U8* base){
+    // Use the XInputContext registration to distinguish the ANSI name constructor.
+    U8* pe=base+read32(base+60);
+    U8* end=base+read32(pe+80);
+    U8* sec=pe+24+read16(pe+20);
+    const char* lookup=legacy2026?"8B 45 60 8B CE FF 30 E8 ?? ?? ?? ?? 8B F0 89 75 48 85 F6 0F 84 E2 01 00 00":
+        "8B 07 50 8B CE E8 ?? ?? ?? ?? 8B F0 89 74 24 50 3B F3 0F 84 C4 01 00 00";
+    U8 *site=0,*ctor=0,*lo=0,*hi=0;
+    for(unsigned i=0;i<read16(pe+6);i++,sec+=40){
+        if(read32(sec)!=0x7865742E || read16(sec+4)!=0x74)continue;
+        U32 rva=read32(sec+12),size=read32(sec+8);
+        if(lo || rva>=read32(pe+80) || size>read32(pe+80)-rva || size<128)return false;
+        lo=base+rva;hi=lo+size;
+        for(U8* p=lo;p<hi-64;p++){
+            if(*p==0x8B && matches(p,lookup)){
+                if(site)return false;
+                site=p+(legacy2026?7:5);
+            }
+            if(*p==0x6A && matches(p,"6A 00 6A 01 68 ?? ?? ?? ?? 8D 8D ?? ?? ?? ?? E8 ?? ?? ?? ?? 50 B9")){
+                U8* name=(U8*)read32(p+5);
+                if(name<base || name>end-14 || !equalsIgnoreCase((char*)name,"XInputContext"))continue;
+                if(ctor)return false;
+                ctor=target(p+15);
+            }
+        }
+    }
+    if(!site || !ctor || ctor<lo || ctor>hi-64)return false;
+    U8* fn=target(site);
+    if(fn<lo || fn>hi-64)return false;
+    if(!matches(ctor,legacy2026?"56 FF 74 24 10 8B F1 FF 74 24 10 6A 00 FF 74 24 14 E8 ?? ?? ?? ?? 8B C6 5E C2 0C 00":
+        "8B 44 24 0C 8B 54 24 04 56 8B F1 8B 4C 24 0C 50 51 6A 00 52 8B CE E8 ?? ?? ?? ?? 8B C6 5E C2 0C 00"))return false;
+    if(!matches(fn,legacy2026?"8B 44 24 04 53 55 56 8B 58 24 57 8B F9 85 DB 0F 84 9C 00 00 00 8B 2D":
+        "51 8B 44 24 08 53 56 8B 70 24 57 8B F9 85 F6 0F 84 99 00 00 00 8B 4E 20"))return false;
+    original=(Parent)fn;
+    findName=(FindName)ctor;
+    U32 old,dummy;
+    if(!VirtualProtect(site,5,0x40,&old))return false;
+    *(U32*)(site+1)=(U32)inherit-(U32)(site+5);
+    if(!FlushInstructionCache(GetCurrentProcess(),site,5))log("WARNING: UseKeyRebindFix cache flush failed");
+    if(!VirtualProtect(site,5,old,&dummy))log("WARNING: UseKeyRebindFix protection restore failed");
+    logAddr("UseKeyRebindFix parent lookup",(U32)site,1);
+    return true;
+}
+}
+
+static void install(Handle module){loadConfiguration(module);log("BioShock Infinite Better Movement - by eqagunn - v1.0.3 (2026-12-20)");processId=GetCurrentProcessId();processHandle=GetCurrentProcess();logAddr("ASI load base",(U32)module,1);U8* base=(U8*)GetModuleHandleA(0);
 // Prefer original profile, then independently verify the new Legacy Edition profile.
 log("Checking 2014/2022 profile");bool valid=scanProfile(base,originalSigs);if(!valid){log("Checking Legacy Edition Steam and Epic profile");valid=scanProfile(base,legacySigs);if(valid){sigs=legacySigs;legacy2026=true;movementFlagsOffset=0x69c;zoomFlagsOffset=0x6a0;mouseXOffset=0x298;mouseYOffset=0x29c;}}if(!valid){log("ABORT: missing or ambiguous signature; no patches");reportPatches();return;}log(legacy2026?"Selected Legacy Edition Steam and Epic profile":"Selected 2014/2022 profile");
 U8* jumpSite=sigs[10].count==1?sigs[10].address:sigs[13].address;unsigned jumpLen=legacy2026?6:(sigs[10].count==1?7:5);
 if(!prepare(hooks[0],sigs[0].address,(void*)startHook,legacy2026?9:8)||!prepare(hooks[1],sigs[1].address,(void*)stopHook,7)||!prepare(hooks[2],sigs[2].address,(void*)updateHook,5)||!prepare(hooks[3],sigs[3].address,(void*)walkHook,legacy2026?10:8)||!prepare(hooks[4],sigs[6].address,(void*)zoomHook,legacy2026?10:9)||!prepare(hooks[5],jumpSite,(void*)jumpHook,jumpLen)||!prepare(hooks[6],sigs[11].address,(void*)mouseScaleStub,34)){discard();log("ABORT: trampoline allocation/protection failure; no patches");reportPatches();return;}
 originalStart=(SprintFn)hooks[0].trampoline;originalStop=(SprintFn)hooks[1].trampoline;originalUpdate=(UpdateFn)hooks[2].trampoline;originalStartWalk=(SprintFn)hooks[3].trampoline;nativeStopWalk=(SprintFn)sigs[4].address;nativeCrouchStand=(CrouchFn)sigs[5].address;originalToggleZoom=(SprintFn)hooks[4].trampoline;nativeStartZoom=(SprintFn)sigs[7].address;nativeStopZoom=(SprintFn)sigs[8].address;nativeShouldCrouch=(CrouchFn)sigs[9].address;originalJump=(JumpFn)hooks[5].trampoline;mouseContinue=sigs[11].address+34;
-for(auto& h:hooks){if(!VirtualProtect(h.site,h.len,0x40,&h.oldProtect)){discard();log("ABORT: code protection failure; no patches");reportPatches();return;}h.writable=true;}for(auto& h:hooks){jump(h.site,h.target);for(unsigned i=5;i<h.len;i++)h.site[i]=0x90;}for(auto& h:hooks){if(!FlushInstructionCache(GetCurrentProcess(),h.site,h.len))log("WARNING: instruction cache flush failed");U32 old;if(!VirtualProtect(h.site,h.len,h.oldProtect,&old))log("WARNING: could not restore code protection");h.writable=false;}for(unsigned i=0;i<7;i++)if(i!=5)patches[i].applied=*patches[i].enabled;installViewPatches();reportPatches();}
+for(auto& h:hooks){if(!VirtualProtect(h.site,h.len,0x40,&h.oldProtect)){discard();log("ABORT: code protection failure; no patches");reportPatches();return;}h.writable=true;}for(auto& h:hooks){jump(h.site,h.target);for(unsigned i=5;i<h.len;i++)h.site[i]=0x90;}for(auto& h:hooks){if(!FlushInstructionCache(GetCurrentProcess(),h.site,h.len))log("WARNING: instruction cache flush failed");U32 old;if(!VirtualProtect(h.site,h.len,h.oldProtect,&old))log("WARNING: could not restore code protection");h.writable=false;}for(unsigned i=0;i<7;i++)if(i!=5)patches[i].applied=*patches[i].enabled;installViewPatches();if(useKeyRebindFix)patches[10].applied=Loot::install(base);reportPatches();}
 extern "C" int WIN DllMain(Handle module,U32 reason,void*){if(reason==1){DisableThreadLibraryCalls(module);install(module);}if(reason==0&&logFile!=(Handle)-1){CloseHandle(logFile);logFile=(Handle)-1;}return 1;}
 // Clang may lower aggregate initialization to memset even in a CRT-free DLL.
 #if defined(__clang__)
